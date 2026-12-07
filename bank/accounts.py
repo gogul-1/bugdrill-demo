@@ -21,7 +21,7 @@ class Account:
 
 def deposit(account: Account, cents: int) -> int:
     if cents <= 0:
-        raise ValueError("deposit must be positive")
+        raise ValueError(f"deposit must be positive, got {cents}")
     account.balance += cents
     account.history.append(("deposit", cents))
     return account.balance
