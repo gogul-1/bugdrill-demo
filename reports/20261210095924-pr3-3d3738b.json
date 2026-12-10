@@ -1,0 +1,338 @@
+{
+  "version": "0.2.1",
+  "meta": {
+    "repo": "gogul-1/bugdrill-demo",
+    "pr_number": 3,
+    "pr_title": "Add monthly interest",
+    "pr_url": "https://github.com/gogul-1/bugdrill-demo/pull/3",
+    "author": "gogul-1",
+    "branch": "feature/monthly-interest",
+    "sha": "3d3738b2fd54f8a645fdccb645be1c4897880b12",
+    "run_url": "https://github.com/gogul-1/bugdrill-demo/actions/runs/48520169133",
+    "dashboard_url": "https://gogul-1.github.io/bugdrill-demo/",
+    "created_at": "2026-12-10T09:59:24Z"
+  },
+  "status": "ok",
+  "reason": "",
+  "base": "origin/main",
+  "head": "3d3738b2fd54",
+  "frameworks": [
+    "pytest"
+  ],
+  "unsupported": [],
+  "changed_files": 2,
+  "results": [
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 32,
+        "end_line": 33,
+        "replacement": "    pass\n",
+        "pattern": "remove-guard",
+        "description": "Negative interest rates are no longer rejected with a ValueError.",
+        "source": "ai",
+        "risk": 9.5,
+        "id": "3ffda5be"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 6,
+      "tests_reached": [
+        "tests/test_interest.py::test_interest_for_one_month",
+        "tests/test_interest.py::test_interest_rounds_down_to_whole_cents",
+        "tests/test_interest.py::test_no_interest_on_zero_or_negative_balance",
+        "tests/test_interest.py::test_one_cent_balance_is_positive_but_earns_nothing",
+        "tests/test_interest.py::test_rejects_negative_rate",
+        "tests/test_interest.py::test_zero_rate_earns_nothing"
+      ],
+      "caught_by": [
+        "tests/test_interest.py::test_rejects_negative_rate"
+      ],
+      "duration_s": 0.246,
+      "note": "",
+      "original": "    if annual_rate_percent < 0:\n        raise ValueError(\"rate can't be negative\")\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 32,
+        "end_line": 33,
+        "replacement": "    if annual_rate_percent > 0:\n        raise ValueError(\"rate can't be negative\")\n",
+        "pattern": "inverted-condition",
+        "description": "Rejects positive interest rates instead of negative ones.",
+        "source": "ai",
+        "risk": 6.5,
+        "id": "46aee5cb"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 6,
+      "tests_reached": [
+        "tests/test_interest.py::test_interest_for_one_month",
+        "tests/test_interest.py::test_interest_rounds_down_to_whole_cents",
+        "tests/test_interest.py::test_no_interest_on_zero_or_negative_balance",
+        "tests/test_interest.py::test_one_cent_balance_is_positive_but_earns_nothing",
+        "tests/test_interest.py::test_rejects_negative_rate",
+        "tests/test_interest.py::test_zero_rate_earns_nothing"
+      ],
+      "caught_by": [
+        "tests/test_interest.py::test_interest_for_one_month"
+      ],
+      "duration_s": 0.246,
+      "note": "",
+      "original": "    if annual_rate_percent < 0:\n        raise ValueError(\"rate can't be negative\")\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 34,
+        "end_line": 34,
+        "replacement": "    if balance_cents < 0:\n",
+        "pattern": "off-by-one",
+        "description": "Changed `balance_cents <= 0` to `balance_cents < 0`",
+        "source": "rule",
+        "risk": 8.0,
+        "id": "44a32c16"
+      },
+      "framework": "pytest",
+      "outcome": "missed",
+      "tests_run": 5,
+      "tests_reached": [
+        "tests/test_interest.py::test_interest_for_one_month",
+        "tests/test_interest.py::test_interest_rounds_down_to_whole_cents",
+        "tests/test_interest.py::test_no_interest_on_zero_or_negative_balance",
+        "tests/test_interest.py::test_one_cent_balance_is_positive_but_earns_nothing",
+        "tests/test_interest.py::test_zero_rate_earns_nothing"
+      ],
+      "caught_by": [],
+      "duration_s": 0.233,
+      "note": "proven: a test exists that tells the real code from the bugged one, and your tests don't have it",
+      "original": "    if balance_cents <= 0:\n",
+      "suggested_test": {
+        "code": "import pytest\n\nfrom bank.accounts import monthly_interest\n\n\ndef test_zero_balance_with_infinite_rate():\n    assert monthly_interest(0, float(\"inf\")) == 0\n",
+        "path": "tests/test_bugdrill_probe_44a32c16.py",
+        "fails_on_bug": true,
+        "passes_on_real_code": true
+      }
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 34,
+        "end_line": 35,
+        "replacement": "    pass\n",
+        "pattern": "remove-guard",
+        "description": "Negative account balances are no longer guarded against and accrue negative interest.",
+        "source": "ai",
+        "risk": 12.5,
+        "id": "88806a90"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 5,
+      "tests_reached": [
+        "tests/test_interest.py::test_interest_for_one_month",
+        "tests/test_interest.py::test_interest_rounds_down_to_whole_cents",
+        "tests/test_interest.py::test_no_interest_on_zero_or_negative_balance",
+        "tests/test_interest.py::test_one_cent_balance_is_positive_but_earns_nothing",
+        "tests/test_interest.py::test_zero_rate_earns_nothing"
+      ],
+      "caught_by": [
+        "tests/test_interest.py::test_no_interest_on_zero_or_negative_balance"
+      ],
+      "duration_s": 0.246,
+      "note": "",
+      "original": "    if balance_cents <= 0:\n        return 0\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 34,
+        "end_line": 34,
+        "replacement": "    if not (balance_cents <= 0):\n",
+        "pattern": "inverted-condition",
+        "description": "Inverted the condition `balance_cents <= 0`",
+        "source": "rule",
+        "risk": 8.0,
+        "id": "e24db33b"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 5,
+      "tests_reached": [
+        "tests/test_interest.py::test_interest_for_one_month",
+        "tests/test_interest.py::test_interest_rounds_down_to_whole_cents",
+        "tests/test_interest.py::test_no_interest_on_zero_or_negative_balance",
+        "tests/test_interest.py::test_one_cent_balance_is_positive_but_earns_nothing",
+        "tests/test_interest.py::test_zero_rate_earns_nothing"
+      ],
+      "caught_by": [
+        "tests/test_interest.py::test_interest_for_one_month"
+      ],
+      "duration_s": 0.178,
+      "note": "",
+      "original": "    if balance_cents <= 0:\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 35,
+        "end_line": 35,
+        "replacement": "        return None\n",
+        "pattern": "wrong-return",
+        "description": "Returned `None` instead of `0`",
+        "source": "rule",
+        "risk": 1.5,
+        "id": "5b1b5cc9"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 1,
+      "tests_reached": [
+        "tests/test_interest.py::test_no_interest_on_zero_or_negative_balance"
+      ],
+      "caught_by": [
+        "tests/test_interest.py::test_no_interest_on_zero_or_negative_balance"
+      ],
+      "duration_s": 0.244,
+      "note": "",
+      "original": "        return 0\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 35,
+        "end_line": 35,
+        "replacement": "        return 1\n",
+        "pattern": "wrong-constant",
+        "description": "Changed the constant `0` to `1`",
+        "source": "rule",
+        "risk": 0.8,
+        "id": "a9831550"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 1,
+      "tests_reached": [
+        "tests/test_interest.py::test_no_interest_on_zero_or_negative_balance"
+      ],
+      "caught_by": [
+        "tests/test_interest.py::test_no_interest_on_zero_or_negative_balance"
+      ],
+      "duration_s": 0.243,
+      "note": "",
+      "original": "        return 0\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 36,
+        "end_line": 36,
+        "replacement": "    return int(balance_cents * annual_rate_percent / 100 * 12)\n",
+        "pattern": "wrong-arithmetic",
+        "description": "Changed `balance_cents * annual_rate_percent / 100 / 12` to `balance_cents * annual_rate_percent / 100 * 12`",
+        "source": "rule",
+        "risk": 8.0,
+        "id": "7590fca3"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 4,
+      "tests_reached": [
+        "tests/test_interest.py::test_interest_for_one_month",
+        "tests/test_interest.py::test_interest_rounds_down_to_whole_cents",
+        "tests/test_interest.py::test_one_cent_balance_is_positive_but_earns_nothing",
+        "tests/test_interest.py::test_zero_rate_earns_nothing"
+      ],
+      "caught_by": [
+        "tests/test_interest.py::test_interest_for_one_month"
+      ],
+      "duration_s": 0.245,
+      "note": "",
+      "original": "    return int(balance_cents * annual_rate_percent / 100 / 12)\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 36,
+        "end_line": 36,
+        "replacement": "    return round(balance_cents * annual_rate_percent / 100 / 12)\n",
+        "pattern": "wrong-arithmetic",
+        "description": "Interest is rounded to the nearest cent instead of rounded down.",
+        "source": "ai",
+        "risk": 8.5,
+        "id": "bab5397e"
+      },
+      "framework": "pytest",
+      "outcome": "missed",
+      "tests_run": 4,
+      "tests_reached": [
+        "tests/test_interest.py::test_interest_for_one_month",
+        "tests/test_interest.py::test_interest_rounds_down_to_whole_cents",
+        "tests/test_interest.py::test_one_cent_balance_is_positive_but_earns_nothing",
+        "tests/test_interest.py::test_zero_rate_earns_nothing"
+      ],
+      "caught_by": [],
+      "duration_s": 0.233,
+      "note": "proven: a test exists that tells the real code from the bugged one, and your tests don't have it",
+      "original": "    return int(balance_cents * annual_rate_percent / 100 / 12)\n",
+      "suggested_test": {
+        "code": "from bank.accounts import monthly_interest\n\n\ndef test_monthly_interest_truncates_fractional_cents():\n    assert monthly_interest(100, 7.0) == 0\n",
+        "path": "tests/test_bugdrill_probe_bab5397e.py",
+        "fails_on_bug": true,
+        "passes_on_real_code": true
+      }
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 36,
+        "end_line": 36,
+        "replacement": "    return int(balance_cents * annual_rate_percent * 100 / 12)\n",
+        "pattern": "wrong-arithmetic",
+        "description": "Changed `balance_cents * annual_rate_percent / 100` to `balance_cents * annual_rate_percent * 100`",
+        "source": "rule",
+        "risk": 8.0,
+        "id": "c020abbc"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 4,
+      "tests_reached": [
+        "tests/test_interest.py::test_interest_for_one_month",
+        "tests/test_interest.py::test_interest_rounds_down_to_whole_cents",
+        "tests/test_interest.py::test_one_cent_balance_is_positive_but_earns_nothing",
+        "tests/test_interest.py::test_zero_rate_earns_nothing"
+      ],
+      "caught_by": [
+        "tests/test_interest.py::test_interest_for_one_month"
+      ],
+      "duration_s": 0.176,
+      "note": "",
+      "original": "    return int(balance_cents * annual_rate_percent / 100 / 12)\n",
+      "suggested_test": null
+    }
+  ],
+  "uncovered": [],
+  "findings": [],
+  "warnings": [],
+  "stats": {
+    "planted": 10,
+    "caught": 8,
+    "missed": 2,
+    "unconfirmed": 0,
+    "invalid": 0,
+    "duration_s": 82.1,
+    "ai_calls": 3,
+    "ai_cost_usd": 0.0,
+    "ai_tokens": 3017
+  },
+  "ai_enabled": true
+}
