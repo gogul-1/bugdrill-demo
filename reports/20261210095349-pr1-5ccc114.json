@@ -1,0 +1,348 @@
+{
+  "version": "0.2.1",
+  "meta": {
+    "repo": "gogul-1/bugdrill-demo",
+    "pr_number": 1,
+    "pr_title": "Add transfers between accounts",
+    "pr_url": "https://github.com/gogul-1/bugdrill-demo/pull/1",
+    "author": "gogul-1",
+    "branch": "feature/transfers",
+    "sha": "5ccc114dc68838e10b62262c44916fb5794fc494",
+    "run_url": "https://github.com/gogul-1/bugdrill-demo/actions/runs/48519231984",
+    "dashboard_url": "https://gogul-1.github.io/bugdrill-demo/",
+    "created_at": "2026-12-10T09:53:49Z"
+  },
+  "status": "ok",
+  "reason": "",
+  "base": "origin/main",
+  "head": "5ccc114dc688",
+  "frameworks": [
+    "pytest"
+  ],
+  "unsupported": [],
+  "changed_files": 2,
+  "results": [
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 36,
+        "end_line": 37,
+        "replacement": "    pass\n",
+        "pattern": "remove-guard",
+        "description": "Any user can transfer money from any account regardless of ownership.",
+        "source": "ai",
+        "risk": 15.5,
+        "id": "67c868e1"
+      },
+      "framework": "pytest",
+      "outcome": "missed",
+      "tests_run": 2,
+      "tests_reached": [
+        "tests/test_transfers.py::test_transfer_moves_money",
+        "tests/test_transfers.py::test_transfer_works_for_admin"
+      ],
+      "caught_by": [],
+      "duration_s": 0.259,
+      "note": "proven: a test exists that tells the real code from the bugged one, and your tests don't have it",
+      "original": "    if actor.name != source.owner and not actor.is_admin:\n        raise NotAllowed(\"only the account owner can send money\")\n",
+      "suggested_test": {
+        "code": "import pytest\nfrom bank.accounts import Account, User, transfer, NotAllowed\n\n\ndef test_transfer_raises_not_allowed_for_non_owner():\n    a = Account(\"a1\", \"asha\", balance=500)\n    b = Account(\"b1\", \"ben\", balance=0)\n    charlie = User(\"charlie\", is_admin=False)\n    with pytest.raises(NotAllowed):\n        transfer(a, b, 100, charlie)\n",
+        "path": "tests/test_bugdrill_probe_67c868e1.py",
+        "fails_on_bug": true,
+        "passes_on_real_code": true
+      }
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 36,
+        "end_line": 36,
+        "replacement": "    if actor.name != source.owner or not actor.is_admin:\n",
+        "pattern": "wrong-logic",
+        "description": "Account owners who are not admins cannot transfer their own money.",
+        "source": "ai",
+        "risk": 10.5,
+        "id": "7314ad01"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 2,
+      "tests_reached": [
+        "tests/test_transfers.py::test_transfer_moves_money",
+        "tests/test_transfers.py::test_transfer_works_for_admin"
+      ],
+      "caught_by": [
+        "tests/test_transfers.py::test_transfer_moves_money"
+      ],
+      "duration_s": 0.27,
+      "note": "",
+      "original": "    if actor.name != source.owner and not actor.is_admin:\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 38,
+        "end_line": 39,
+        "replacement": "    pass\n",
+        "pattern": "remove-guard",
+        "description": "Removed the check `if cents <= 0: \u2026`",
+        "source": "rule",
+        "risk": 12.0,
+        "id": "da085cb7"
+      },
+      "framework": "pytest",
+      "outcome": "missed",
+      "tests_run": 2,
+      "tests_reached": [
+        "tests/test_transfers.py::test_transfer_moves_money",
+        "tests/test_transfers.py::test_transfer_works_for_admin"
+      ],
+      "caught_by": [],
+      "duration_s": 0.254,
+      "note": "proven: a test exists that tells the real code from the bugged one, and your tests don't have it",
+      "original": "    if cents <= 0:\n        raise ValueError(\"amount must be positive\")\n",
+      "suggested_test": {
+        "code": "import pytest\nfrom bank.accounts import Account, User, transfer\n\n\ndef test_transfer_zero_or_negative_amount_raises_error():\n    a = Account(\"a1\", \"asha\", balance=500)\n    b = Account(\"b1\", \"ben\", balance=0)\n    user = User(\"asha\")\n    with pytest.raises(ValueError, match=\"amount must be positive\"):\n        transfer(a, b, 0, user)\n    with pytest.raises(ValueError, match=\"amount must be positive\"):\n        transfer(a, b, -50, user)\n",
+        "path": "tests/test_bugdrill_probe_da085cb7.py",
+        "fails_on_bug": true,
+        "passes_on_real_code": true
+      }
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 40,
+        "end_line": 41,
+        "replacement": "    pass\n",
+        "pattern": "remove-guard",
+        "description": "Removed the check `if cents > source.balance: \u2026`",
+        "source": "rule",
+        "risk": 12.0,
+        "id": "41b50cd6"
+      },
+      "framework": "pytest",
+      "outcome": "missed",
+      "tests_run": 2,
+      "tests_reached": [
+        "tests/test_transfers.py::test_transfer_moves_money",
+        "tests/test_transfers.py::test_transfer_works_for_admin"
+      ],
+      "caught_by": [],
+      "duration_s": 0.254,
+      "note": "proven: a test exists that tells the real code from the bugged one, and your tests don't have it",
+      "original": "    if cents > source.balance:\n        raise ValueError(\"insufficient funds\")\n",
+      "suggested_test": {
+        "code": "import pytest\nfrom bank.accounts import Account, User, transfer\n\n\ndef test_transfer_fails_when_insufficient_funds():\n    source = Account(\"a1\", \"asha\", balance=100)\n    target = Account(\"b1\", \"ben\", balance=0)\n    actor = User(\"asha\")\n    with pytest.raises(ValueError, match=\"insufficient funds\"):\n        transfer(source, target, 200, actor)\n",
+        "path": "tests/test_bugdrill_probe_41b50cd6.py",
+        "fails_on_bug": true,
+        "passes_on_real_code": true
+      }
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 40,
+        "end_line": 40,
+        "replacement": "    if cents < source.balance:\n",
+        "pattern": "inverted-condition",
+        "description": "Transfers are rejected when the source account has sufficient balance.",
+        "source": "ai",
+        "risk": 8.5,
+        "id": "fea2f477"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 2,
+      "tests_reached": [
+        "tests/test_transfers.py::test_transfer_moves_money",
+        "tests/test_transfers.py::test_transfer_works_for_admin"
+      ],
+      "caught_by": [
+        "tests/test_transfers.py::test_transfer_moves_money"
+      ],
+      "duration_s": 0.272,
+      "note": "",
+      "original": "    if cents > source.balance:\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 42,
+        "end_line": 43,
+        "replacement": "    pass\n",
+        "pattern": "remove-guard",
+        "description": "Removed the check `if sent_today + cents > DAILY_LIMIT: \u2026`",
+        "source": "rule",
+        "risk": 9.0,
+        "id": "e83884ec"
+      },
+      "framework": "pytest",
+      "outcome": "missed",
+      "tests_run": 2,
+      "tests_reached": [
+        "tests/test_transfers.py::test_transfer_moves_money",
+        "tests/test_transfers.py::test_transfer_works_for_admin"
+      ],
+      "caught_by": [],
+      "duration_s": 0.25,
+      "note": "proven: a test exists that tells the real code from the bugged one, and your tests don't have it",
+      "original": "    if sent_today + cents > DAILY_LIMIT:\n        raise ValueError(\"daily limit exceeded\")\n",
+      "suggested_test": {
+        "code": "import pytest\nfrom bank.accounts import Account, User, transfer, DAILY_LIMIT\n\n\ndef test_transfer_exceeding_daily_limit_raises_error():\n    source = Account(\"a1\", \"asha\", balance=DAILY_LIMIT * 2)\n    target = Account(\"b1\", \"ben\", balance=0)\n    user = User(\"asha\")\n    with pytest.raises(ValueError, match=\"daily limit exceeded\"):\n        transfer(source, target, DAILY_LIMIT, user, sent_today=1)\n",
+        "path": "tests/test_bugdrill_probe_e83884ec.py",
+        "fails_on_bug": true,
+        "passes_on_real_code": true
+      }
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 44,
+        "end_line": 44,
+        "replacement": "    pass\n",
+        "pattern": "missing-side-effect",
+        "description": "Skipped the update `source.balance -= cents`",
+        "source": "rule",
+        "risk": 10.0,
+        "id": "0822eae0"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 2,
+      "tests_reached": [
+        "tests/test_transfers.py::test_transfer_moves_money",
+        "tests/test_transfers.py::test_transfer_works_for_admin"
+      ],
+      "caught_by": [
+        "tests/test_transfers.py::test_transfer_moves_money"
+      ],
+      "duration_s": 0.279,
+      "note": "",
+      "original": "    source.balance -= cents\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 44,
+        "end_line": 44,
+        "replacement": "    source.balance += cents\n",
+        "pattern": "wrong-arithmetic",
+        "description": "Transfers add money to the source account balance instead of deducting it.",
+        "source": "ai",
+        "risk": 8.5,
+        "id": "793c581b"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 2,
+      "tests_reached": [
+        "tests/test_transfers.py::test_transfer_moves_money",
+        "tests/test_transfers.py::test_transfer_works_for_admin"
+      ],
+      "caught_by": [
+        "tests/test_transfers.py::test_transfer_moves_money"
+      ],
+      "duration_s": 0.189,
+      "note": "",
+      "original": "    source.balance -= cents\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 45,
+        "end_line": 45,
+        "replacement": "    target.balance -= cents\n",
+        "pattern": "wrong-arithmetic",
+        "description": "Changed `target.balance += cents` to `target.balance -= cents`",
+        "source": "rule",
+        "risk": 8.0,
+        "id": "7fde4d67"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 2,
+      "tests_reached": [
+        "tests/test_transfers.py::test_transfer_moves_money",
+        "tests/test_transfers.py::test_transfer_works_for_admin"
+      ],
+      "caught_by": [
+        "tests/test_transfers.py::test_transfer_moves_money"
+      ],
+      "duration_s": 0.189,
+      "note": "",
+      "original": "    target.balance += cents\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 45,
+        "end_line": 45,
+        "replacement": "    pass\n",
+        "pattern": "missing-side-effect",
+        "description": "Skipped the update `target.balance += cents`",
+        "source": "rule",
+        "risk": 10.0,
+        "id": "81027011"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 2,
+      "tests_reached": [
+        "tests/test_transfers.py::test_transfer_moves_money",
+        "tests/test_transfers.py::test_transfer_works_for_admin"
+      ],
+      "caught_by": [
+        "tests/test_transfers.py::test_transfer_moves_money"
+      ],
+      "duration_s": 0.271,
+      "note": "",
+      "original": "    target.balance += cents\n",
+      "suggested_test": null
+    }
+  ],
+  "uncovered": [
+    {
+      "file": "bank/accounts.py",
+      "start_line": 37,
+      "end_line": 37,
+      "snippet": "        raise NotAllowed(\"only the account owner can send money\")"
+    },
+    {
+      "file": "bank/accounts.py",
+      "start_line": 39,
+      "end_line": 39,
+      "snippet": "        raise ValueError(\"amount must be positive\")"
+    },
+    {
+      "file": "bank/accounts.py",
+      "start_line": 41,
+      "end_line": 41,
+      "snippet": "        raise ValueError(\"insufficient funds\")"
+    },
+    {
+      "file": "bank/accounts.py",
+      "start_line": 43,
+      "end_line": 43,
+      "snippet": "        raise ValueError(\"daily limit exceeded\")"
+    }
+  ],
+  "findings": [],
+  "warnings": [],
+  "stats": {
+    "planted": 10,
+    "caught": 6,
+    "missed": 4,
+    "unconfirmed": 0,
+    "invalid": 0,
+    "duration_s": 91.2,
+    "ai_calls": 5,
+    "ai_cost_usd": 0.0,
+    "ai_tokens": 5194
+  },
+  "ai_enabled": true
+}
