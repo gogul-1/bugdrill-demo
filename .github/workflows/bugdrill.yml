@@ -1,11 +1,15 @@
 name: bugdrill
-on: pull_request
+on:
+  push:
+    branches-ignore: [main, bugdrill-history]
+  workflow_dispatch:
 permissions:
-  contents: read
-  pull-requests: write
+  contents: write        # to keep reports and the dashboard on the bugdrill-history branch
+  pull-requests: write   # to comment on the pull request
 jobs:
   bugdrill:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,6 +19,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
-      - uses: gogul-1/bugdrill@v0.1.1
+      - uses: gogul-1/bugdrill@v0.2.1
+        with:
+          history: true
+          dashboard-url: https://gogul-1.github.io/bugdrill-demo/
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
