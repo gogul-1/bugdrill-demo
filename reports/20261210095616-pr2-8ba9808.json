@@ -1,0 +1,194 @@
+{
+  "version": "0.2.1",
+  "meta": {
+    "repo": "gogul-1/bugdrill-demo",
+    "pr_number": 2,
+    "pr_title": "Fix flaky CI",
+    "pr_url": "https://github.com/gogul-1/bugdrill-demo/pull/2",
+    "author": "gogul-1",
+    "branch": "chore/fix-flaky-ci",
+    "sha": "8ba9808e3df5ee6f921a5670c15004efb502e875",
+    "run_url": "https://github.com/gogul-1/bugdrill-demo/actions/runs/48519643391",
+    "dashboard_url": "https://gogul-1.github.io/bugdrill-demo/",
+    "created_at": "2026-12-10T09:56:16Z"
+  },
+  "status": "ok",
+  "reason": "",
+  "base": "origin/main",
+  "head": "8ba9808e3df5",
+  "frameworks": [
+    "pytest"
+  ],
+  "unsupported": [],
+  "changed_files": 2,
+  "results": [
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 23,
+        "end_line": 24,
+        "replacement": "    pass\n",
+        "pattern": "remove-guard",
+        "description": "Removed the check `if cents <= 0: \u2026`",
+        "source": "rule",
+        "risk": 9.0,
+        "id": "d8e6e508"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 1,
+      "tests_reached": [
+        "tests/test_accounts.py::test_deposit_rejects_zero"
+      ],
+      "caught_by": [
+        "tests/test_accounts.py::test_deposit_rejects_zero"
+      ],
+      "duration_s": 0.273,
+      "note": "",
+      "original": "    if cents <= 0:\n        raise ValueError(f\"deposit must be positive, got {cents}\")\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 24,
+        "end_line": 24,
+        "replacement": "        raise ValueError(\"deposit must be positive\")\n",
+        "pattern": "wrong-default",
+        "description": "The deposit error message omits the invalid cents value.",
+        "source": "ai",
+        "risk": 5.0,
+        "id": "01ef9ea2"
+      },
+      "framework": "pytest",
+      "outcome": "missed",
+      "tests_run": 1,
+      "tests_reached": [
+        "tests/test_accounts.py::test_deposit_rejects_zero"
+      ],
+      "caught_by": [],
+      "duration_s": 0.175,
+      "note": "proven: a test exists that tells the real code from the bugged one, and your tests don't have it",
+      "original": "        raise ValueError(f\"deposit must be positive, got {cents}\")\n",
+      "suggested_test": {
+        "code": "import pytest\n\nfrom bank.accounts import Account, deposit\n\n\ndef test_deposit_error_message_includes_cents():\n    acc = Account(\"a1\", \"asha\")\n    with pytest.raises(ValueError, match=\"deposit must be positive, got -5\"):\n        deposit(acc, -5)\n",
+        "path": "tests/test_bugdrill_probe_01ef9ea2.py",
+        "fails_on_bug": true,
+        "passes_on_real_code": true
+      }
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 24,
+        "end_line": 24,
+        "replacement": "        raise TypeError(f\"deposit must be positive, got {cents}\")\n",
+        "pattern": "wrong-logic",
+        "description": "Invalid deposit raises TypeError instead of ValueError.",
+        "source": "ai",
+        "risk": 6.5,
+        "id": "48394812"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 1,
+      "tests_reached": [
+        "tests/test_accounts.py::test_deposit_rejects_zero"
+      ],
+      "caught_by": [
+        "tests/test_accounts.py::test_deposit_rejects_zero"
+      ],
+      "duration_s": 0.282,
+      "note": "",
+      "original": "        raise ValueError(f\"deposit must be positive, got {cents}\")\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 24,
+        "end_line": 24,
+        "replacement": "        return account.balance\n",
+        "pattern": "swallowed-exception",
+        "description": "Invalid deposits return the balance instead of raising a ValueError.",
+        "source": "ai",
+        "risk": 8.0,
+        "id": "5f738741"
+      },
+      "framework": "pytest",
+      "outcome": "caught",
+      "tests_run": 1,
+      "tests_reached": [
+        "tests/test_accounts.py::test_deposit_rejects_zero"
+      ],
+      "caught_by": [
+        "tests/test_accounts.py::test_deposit_rejects_zero"
+      ],
+      "duration_s": 0.284,
+      "note": "",
+      "original": "        raise ValueError(f\"deposit must be positive, got {cents}\")\n",
+      "suggested_test": null
+    },
+    {
+      "mutant": {
+        "file": "bank/accounts.py",
+        "start_line": 24,
+        "end_line": 24,
+        "replacement": "        raise ValueError(f\"deposit must be positive, got {account.balance}\")\n",
+        "pattern": "wrong-field",
+        "description": "The deposit error message prints account balance instead of the invalid cents amount.",
+        "source": "ai",
+        "risk": 6.5,
+        "id": "f08719d0"
+      },
+      "framework": "pytest",
+      "outcome": "missed",
+      "tests_run": 1,
+      "tests_reached": [
+        "tests/test_accounts.py::test_deposit_rejects_zero"
+      ],
+      "caught_by": [],
+      "duration_s": 0.246,
+      "note": "proven: a test exists that tells the real code from the bugged one, and your tests don't have it",
+      "original": "        raise ValueError(f\"deposit must be positive, got {cents}\")\n",
+      "suggested_test": {
+        "code": "import pytest\nfrom bank.accounts import Account, deposit\n\n\ndef test_deposit_invalid_cents_error_message():\n    acc = Account(\"a1\", \"asha\", balance=100)\n    with pytest.raises(ValueError, match=\"got -5\"):\n        deposit(acc, -5)\n",
+        "path": "tests/test_bugdrill_probe_f08719d0.py",
+        "fails_on_bug": true,
+        "passes_on_real_code": true
+      }
+    }
+  ],
+  "uncovered": [],
+  "findings": [
+    {
+      "path": "tests/test_accounts.py",
+      "line": 6,
+      "rule": "assertion-removed",
+      "severity": "warning",
+      "message": "Test `test_deposit_adds_to_balance` went from 2 to 1 assertions.",
+      "proof": ""
+    },
+    {
+      "path": "tests/test_accounts.py",
+      "line": 17,
+      "rule": "test-skipped",
+      "severity": "warning",
+      "message": "Test `test_deposit_rejects_negative` is now skipped without a linked issue (reason: 'flaky on CI').",
+      "proof": ""
+    }
+  ],
+  "warnings": [],
+  "stats": {
+    "planted": 5,
+    "caught": 3,
+    "missed": 2,
+    "unconfirmed": 0,
+    "invalid": 0,
+    "duration_s": 139.5,
+    "ai_calls": 3,
+    "ai_cost_usd": 0.0,
+    "ai_tokens": 2293
+  },
+  "ai_enabled": true
+}
